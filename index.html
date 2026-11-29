@@ -935,6 +935,14 @@ select,
   gap:7px;
   align-items:end;
 }
+.planSessionOptions{
+  grid-column:1 / -1;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  width:min(100%,340px);
+  gap:7px;
+  margin-bottom:5px;
+}
 .planStaticRow{
   display:grid;
   grid-template-columns:minmax(112px,.8fr) minmax(220px,2.75fr);
@@ -1296,7 +1304,8 @@ function exposureFromProgress(s){
   return m ? m[1] : "E";
 }
 function planSessionConfig(lineKey){
-  return deepMerge(DEFAULT_PLAN_CONFIG.sessions[lineKey]||{},state.planConfig?.sessions?.[lineKey]||{});
+  const defaults={mainEnabled:true,fixedZone:"",...DEFAULT_PLAN_CONFIG.sessions[lineKey]};
+  return deepMerge(defaults,state.planConfig?.sessions?.[lineKey]||{});
 }
 function planVariables(){
   return deepMerge(DEFAULT_PLAN_CONFIG.variables,state.planConfig?.variables||{});
@@ -1354,6 +1363,7 @@ function normalizeDisplayItem(item){
 function latestCompletedByLine(){
   const latest={};
   for(const l of workoutLogs()){
+    if(l.mainEnabled===false) continue;
     latest[l.lineKey]=normalizeDisplayItem(l);
   }
   return latest;
@@ -1388,13 +1398,15 @@ function advancePlanItem(item){
 function seedPlanFromLine(lineKey){
   const l=state.lines[lineKey] || {};
   const config=planSessionConfig(lineKey);
+  const mainEnabled=config.mainEnabled!==false;
+  const zone=planZoneIndex(config.fixedZone)>=0 ? config.fixedZone : config.startZone;
   return normalizeDisplayItem({
     lineKey,
     slot:(state.rotation.find(r=>r.lineKey===lineKey)?.slot||""),
     category:l.category||"",
-    exercise:config.exercise||l.exercise||"",
-    progress:progressForZone(config.startZone),
-    exposure:exposureFromProgress(progressForZone(config.startZone)),
+    mainEnabled,
+    exercise:mainEnabled ? config.exercise||l.exercise||"" : "MAIN OFF",
+    progress:mainEnabled ? progressForZone(zone) : "",
     logText:""
   });
 }
@@ -1407,18 +1419,19 @@ function projectedWheelFrom(startIndex){
     const lineKey=rot.lineKey;
     const prev=cursor[lineKey] || null;
     const config=planSessionConfig(lineKey);
-    const next=samePlanCycle(prev,config) ? advancePlanItem(prev) : seedPlanFromLine(lineKey);
+    const autoAdvance=config.mainEnabled!==false && planZoneIndex(config.fixedZone)<0;
+    const next=autoAdvance && samePlanCycle(prev,config) ? advancePlanItem(prev) : seedPlanFromLine(lineKey);
     if(next){
       next.slot=rot.slot;
       next.category=state.lines[lineKey]?.category || next.category || "";
       next.lineKey=lineKey;
       next.slotIndex=slotIndex;
       next.wheelPosition=i+1;
-      next.exposure=exposureFromProgress(next.progress);
+      next.exposure=next.mainEnabled===false ? "-" : exposureFromProgress(next.progress);
       next.projectedPlan=true;
     }
     wheel.push({rot,lineKey,prev,next,slotIndex,wheelPosition:i+1});
-    if(next) cursor[lineKey]=next;
+    if(next && next.mainEnabled!==false) cursor[lineKey]=next;
   }
   return wheel;
 }
@@ -1524,6 +1537,7 @@ function staticPositionFor(lineKey){
 
 function buildPlan(meta,d=todayISO()){
   const variables=planVariables();
+  const main=meta.mainEnabled===false ? "" : `\n\nMN\n${displayMainTemplate(meta)}`;
   return `${titleDate(d)} — ${meta.slot}
 
 Session time: ~
@@ -1535,10 +1549,7 @@ Wall Extension 10×2
 Band Dislocate 10×2
 Static Position
 : ${staticPositionFor(meta.lineKey)}
-${variables.lPull}
-
-MN
-${displayMainTemplate(meta)}
+${variables.lPull}${main}
 
 CD
 ${variables.hvr}
@@ -1734,6 +1745,7 @@ function saveFinalLog(){
     category:isMonthly ? "Monthly Summary" : meta.category,
     exercise:isMonthly ? "Monthly Summary" : meta.exercise,
     progress:isMonthly ? "" : meta.progress,
+    ...(!isMonthly && meta.mainEnabled===false ? {mainEnabled:false} : {}),
     logText:txt || `${titleDate(date)} — Rest / Delay\n\n${meta.slot} / ${formatMovement(meta)} delayed.`
   });
   if(result==="Completed"){
@@ -1852,8 +1864,10 @@ function planZoneSelect(value,lineKey,fieldName){
   const select=document.createElement("select");
   select.dataset.lineKey=lineKey;
   select.dataset.planField=fieldName;
-  for(const zone of PLAN_ZONES) select.add(new Option(zone.label,zone.id));
-  select.value=value;
+  const fixed=fieldName==="fixedZone";
+  if(fixed) select.add(new Option("AUTO",""));
+  for(const zone of PLAN_ZONES) select.add(new Option(fixed ? `FIXED ${zone.label}` : zone.label,zone.id));
+  select.value=fixed && planZoneIndex(value)<0 ? "" : value;
   return select;
 }
 function markPlanRestart(button){
@@ -1898,13 +1912,27 @@ function fillPlanConfigEditor(){
     restart.dataset.reentryAt=config.reentryAt||"";
     restart.onclick=()=>markPlanRestart(restart);
 
+    const mainEnabled=document.createElement("select");
+    mainEnabled.dataset.lineKey=lineKey;
+    mainEnabled.dataset.planField="mainEnabled";
+    mainEnabled.setAttribute("aria-label",`${sessionLabel.textContent} MAIN`);
+    mainEnabled.add(new Option("ON","on"));
+    mainEnabled.add(new Option("OFF","off"));
+    mainEnabled.value=config.mainEnabled===false ? "off" : "on";
+    const fixedZone=planZoneSelect(config.fixedZone,lineKey,"fixedZone");
+    fixedZone.setAttribute("aria-label",`${sessionLabel.textContent} REP ZONE`);
+    const options=document.createElement("div");
+    options.className="planSessionOptions";
+    options.append(planEditorField("MAIN",mainEnabled),planEditorField("REP ZONE",fixedZone));
+
     row.append(
       sessionLabel,
       planEditorField("MAIN TITLE",exercise),
       planEditorField("8 SLOT TITLE",slotTitle),
       planEditorField("START",planZoneSelect(config.startZone,lineKey,"startZone")),
       planEditorField("END",planZoneSelect(config.endZone,lineKey,"endZone")),
-      planEditorField("RESET",restart)
+      planEditorField("RESET",restart),
+      options
     );
     sessionRows.append(row);
 
@@ -1937,12 +1965,14 @@ function savePlanConfig(){
     const slotTitle=document.querySelector(`[data-line-key="${lineKey}"][data-plan-field="slotTitle"]`)?.value.trim();
     const startZone=document.querySelector(`[data-line-key="${lineKey}"][data-plan-field="startZone"]`)?.value;
     const endZone=document.querySelector(`[data-line-key="${lineKey}"][data-plan-field="endZone"]`)?.value;
+    const mainEnabled=document.querySelector(`[data-line-key="${lineKey}"][data-plan-field="mainEnabled"]`)?.value!=="off";
+    const fixedZone=document.querySelector(`[data-line-key="${lineKey}"][data-plan-field="fixedZone"]`)?.value||"";
     const restart=document.querySelector(`[data-line-key="${lineKey}"][data-plan-field="restart"]`);
     const current=planSessionConfig(lineKey);
     if(!exercise){toast("Movement required");return;}
     if(!slotTitle){toast("8 Slot title required");return;}
     if(planZoneIndex(startZone)>planZoneIndex(endZone)){toast("Start zone exceeds end zone");return;}
-    next.sessions[lineKey]={exercise,slotTitle,startZone,endZone};
+    next.sessions[lineKey]={exercise,slotTitle,startZone,endZone,mainEnabled,fixedZone};
     const reentryAt=restart?.dataset.restartAt || current.reentryAt;
     if(reentryAt) next.sessions[lineKey].reentryAt=reentryAt;
     next.variables.staticPositions[lineKey]=document.querySelector(`[data-static-line-key="${lineKey}"]`)?.value.trim()||"";
@@ -1954,6 +1984,8 @@ function savePlanConfig(){
   if(!next.variables.hspu || !next.variables.lPull || !next.variables.hvr){toast("Prompt variable required");return;}
 
   state.planConfig=deepMerge(DEFAULT_PLAN_CONFIG,next);
+  document.getElementById("runtimePrompt").value="";
+  text("runtimePromptView","Generate Runtime Prompt");
   persist();
   render();
   toast("Plan config saved");
