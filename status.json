@@ -2500,6 +2500,8 @@
         "slotTitle": "RHSCP",
         "startZone": "3.5:E2",
         "endZone": "7.7:E2",
+        "mainEnabled": true,
+        "fixedZone": "",
         "reentryAt": "2026-09-24T10:53:49.824Z"
       },
       "pushHorizontal": {
@@ -2507,6 +2509,8 @@
         "slotTitle": "SPLPU",
         "startZone": "3.3:E1",
         "endZone": "7.7:E2",
+        "mainEnabled": true,
+        "fixedZone": "",
         "reentryAt": "2026-11-10T11:29:37.009Z"
       },
       "pullVertical": {
@@ -2514,19 +2518,25 @@
         "slotTitle": "ROAPN",
         "startZone": "3.3:E1",
         "endZone": "7.7:E2",
+        "mainEnabled": true,
+        "fixedZone": "",
         "reentryAt": "2026-11-18T01:49:09.423Z"
       },
       "pullHorizontal": {
         "exercise": "RFLROW",
         "slotTitle": "RFLROW",
         "startZone": "3.3:E1",
-        "endZone": "7.7:E2"
+        "endZone": "7.7:E2",
+        "mainEnabled": true,
+        "fixedZone": ""
       },
       "complexPush": {
         "exercise": "60deg PU",
         "slotTitle": "60dPU",
         "startZone": "3.3:E1",
         "endZone": "7.7:E2",
+        "mainEnabled": true,
+        "fixedZone": "",
         "reentryAt": "2026-11-23T11:45:40.492Z"
       },
       "complexPull": {
@@ -2534,6 +2544,8 @@
         "slotTitle": "360PULL",
         "startZone": "3.3:E1",
         "endZone": "7.7:E2",
+        "mainEnabled": true,
+        "fixedZone": "",
         "reentryAt": "2026-10-25T11:33:01.587Z"
       },
       "conditioning": {
@@ -2541,6 +2553,8 @@
         "slotTitle": "COND",
         "startZone": "3.3:E1",
         "endZone": "7.7:E2",
+        "mainEnabled": false,
+        "fixedZone": "",
         "reentryAt": "2026-11-07T11:24:34.832Z"
       }
     },
