@@ -2469,6 +2469,17 @@
       "exercise": "RFLROW",
       "progress": "7.7 (7×7) [E2]",
       "logText": "11/26 Thu — Rest / Delay\n\nPull / RFLROW 7.7 (7×7) [E2] delayed."
+    },
+    {
+      "id": "179591785042674ff58c7f86c3",
+      "date": "2026-11-27",
+      "result": "Rest / Delay",
+      "slot": "Pull",
+      "lineKey": "pullHorizontal",
+      "category": "Horizontal Pull",
+      "exercise": "RFLROW",
+      "progress": "7.7 (7×7) [E2]",
+      "logText": "11/27 Fri — Rest / Delay\n\nPull / RFLROW 7.7 (7×7) [E2] delayed."
     }
   ],
   "planConfig": {
