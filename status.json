@@ -2584,7 +2584,8 @@
         "startZone": "3.3:E1",
         "endZone": "7.7:E2",
         "mainEnabled": true,
-        "fixedZone": ""
+        "fixedZone": "",
+        "reentryAt": "2026-12-03T10:51:14.400Z"
       },
       "complexPush": {
         "exercise": "60deg PU",
