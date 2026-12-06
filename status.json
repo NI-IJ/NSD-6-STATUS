@@ -2569,6 +2569,17 @@
       "exercise": "360 Pull",
       "progress": "3.5 (3×5) [E2]",
       "logText": "12/4 Fri — Rest / Delay\n\nComplex Pull / 360 Pull 3.5 (3×5) [E2] delayed."
+    },
+    {
+      "id": "179655464054303a055363017b",
+      "date": "2026-12-05",
+      "result": "Rest / Delay",
+      "slot": "Complex Pull",
+      "lineKey": "complexPull",
+      "category": "Complex Pull",
+      "exercise": "360 Pull",
+      "progress": "3.5 (3×5) [E2]",
+      "logText": "12/5 Sat — Rest / Delay\n\nComplex Pull / 360 Pull 3.5 (3×5) [E2] delayed."
     }
   ],
   "planConfig": {
