@@ -2625,6 +2625,17 @@
       "exercise": "ROAP NEGATIVE",
       "progress": "3.3 (3×3) [E1]",
       "logText": "12/9 Wed — Rest / Delay\n\nPull / ROAP NEGATIVE 3.3 (R3 / L3) ×2 [E1] delayed."
+    },
+    {
+      "id": "1796905007658a3a4caf62dfc98",
+      "date": "2026-12-10",
+      "result": "Rest / Delay",
+      "slot": "Pull",
+      "lineKey": "pullVertical",
+      "category": "Vertical Pull",
+      "exercise": "ROAP NEGATIVE",
+      "progress": "3.3 (3×3) [E1]",
+      "logText": "12/10 Thu — Rest / Delay\n\nPull / ROAP NEGATIVE 3.3 (R3 / L3) ×2 [E1] delayed."
     }
   ],
   "planConfig": {
